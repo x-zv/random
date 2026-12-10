@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEBULA // UNKNOWN SYSTEM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;600;700&display=swap');
+
+:root {
+  --cyan:#00f5ff;
+  --purple:#a855f7;
+  --pink:#ff3cac;
+  --bg:#050610;
+  --panel:rgba(15,20,42,.78);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:#eafaff;
+  font-family:'Rajdhani',sans-serif;overflow-x:hidden;
+}
+canvas#space{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:-1;
+}
+header{
+  padding:25px 5%;display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid #16394d;
+  background:#050610bb;backdrop-filter:blur(15px);
+}
+.logo{font-family:Orbitron;font-size:23px;letter-spacing:5px;color:var(--cyan)}
+.status{color:#48ffb0;font-size:14px;letter-spacing:2px}
+main{max-width:1450px;margin:auto;padding:35px 4%}
+.hero{text-align:center;padding:55px 10px 35px}
+.hero h1{
+ font-family:Orbitron;font-size:clamp(35px,7vw,80px);
+ margin:0;letter-spacing:8px;
+ background:linear-gradient(90deg,#00f5ff,#a855f7,#ff3cac);
+ -webkit-background-clip:text;color:transparent;
+}
+.hero p{letter-spacing:5px;color:#9bb4d5}
+.grid{
+ display:grid;grid-template-columns:repeat(12,1fr);gap:18px;
+}
+.panel{
+ background:var(--panel);border:1px solid #24435f;
+ border-radius:12px;padding:22px;position:relative;
+ overflow:hidden;backdrop-filter:blur(14px);
+ box-shadow:0 0 30px #00c8ff0a;
+}
+.panel:before{
+ content:"";position:absolute;top:0;left:0;width:100%;height:2px;
+ background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+}
+.panel h2{
+ font-family:Orbitron;font-size:13px;color:var(--cyan);
+ letter-spacing:3px;margin-top:0;
+}
+.wide{grid-column:span 8}
+.side{grid-column:span 4}
+.half{grid-column:span 6}
+.third{grid-column:span 4}
+.full{grid-column:span 12}
+.big-number{font-family:Orbitron;font-size:35px;color:white}
+.muted{color:#829ab9}
+button,select,input{
+ background:#101a30;color:#eaffff;border:1px solid #27617b;
+ padding:10px 14px;border-radius:6px;font-family:inherit;
+}
+button{cursor:pointer;transition:.2s}
+button:hover{background:#123b55;box-shadow:0 0 15px #00f5ff55}
+button.active{background:#07516a;border-color:var(--cyan)}
+canvas.chart{width:100%;height:230px}
+.meter{height:8px;background:#19283d;border-radius:10px;margin:12px 0;overflow:hidden}
+.meter span{display:block;height:100%;background:linear-gradient(90deg,#00f5ff,#a855f7);transition:width .5s}
+.log{
+ height:220px;overflow:auto;font-size:14px;
+ background:#050a17;padding:12px;border-radius:7px;
+ line-height:1.9;color:#91d9e8;
+}
+.log div{border-bottom:1px solid #122337}
+.terminal{
+ background:#02050c;padding:18px;border:1px solid #17384c;
+ border-radius:8px;font-family:monospace;color:#62ffc4;
+}
+#terminalInput{width:100%;margin-top:10px}
+.visual{
+ height:250px;display:flex;align-items:center;justify-content:center;
+ position:relative;
+}
+.orbit{
+ width:140px;height:140px;border:1px solid var(--cyan);
+ border-radius:50%;position:relative;
+ box-shadow:0 0 35px #00f5ff22,inset 0 0 35px #00f5ff22;
+ animation:spin 12s linear infinite;
+}
+.orbit:before,.orbit:after{
+ content:"";position:absolute;border:1px solid #a855f7;
+ border-radius:50%;inset:20px;transform:rotateX(65deg);
+}
+.orbit:after{inset:-25px;transform:rotateY(65deg)}
+.core{
+ position:absolute;width:22px;height:22px;background:white;
+ border-radius:50%;box-shadow:0 0 35px var(--cyan);
+ top:50%;left:50%;transform:translate(-50%,-50%);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px;border-bottom:1px solid #203249;text-align:left}
+th{color:var(--cyan)}
+.tag{color:#5dffc0}
+footer{text-align:center;padding:35px;color:#526f8a;letter-spacing:3px}
+@media(max-width:750px){
+ .wide,.side,.half,.third{grid-column:span 12}
+ header{padding:18px}
+ .logo{font-size:16px}
+}
+</style>
+</head>
+<body>
+<canvas id="space"></canvas>
+
+<header>
+ <div class="logo">N E B U L A</div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+<section class="hero">
+ <h1>UNKNOWN</h1>
+ <p>DEEP SPACE INTELLIGENCE NETWORK</p>
+</section>
+
+<div class="grid">
+
+<section class="panel wide">
+ <h2>01 / COSMIC OBSERVATION</h2>
+ <canvas id="graph" class="chart"></canvas>
+ <div class="muted">REAL-TIME SIGNAL MONITORING</div>
+</section>
+
+<section class="panel side">
+ <h2>02 / CORE ENGINE</h2>
+ <div class="visual">
+  <div class="orbit"></div><div class="core"></div>
+ </div>
+ <div>ENERGY LEVEL</div>
+ <div class="meter"><span id="energy" style="width:75%"></span></div>
+ <div class="big-number" id="energyNum">75.0%</div>
+ <button onclick="boost()">BOOST ENGINE</button>
+</section>
+
+<section class="panel half">
+ <h2>03 / QUANTUM VARIABLES</h2>
+ <p>PARTICLE DENSITY <span id="v1">64</span></p>
+ <input type="range" min="0" max="100" value="64" oninput="updateVariable('v1',this.value)">
+ <p>GRAVITY FIELD <span id="v2">32</span></p>
+ <input type="range" min="0" max="100" value="32" oninput="updateVariable('v2',this.value)">
+ <p>WAVE FREQUENCY <span id="v3">81</span></p>
+ <input type="range" min="0" max="100" value="81" oninput="updateVariable('v3',this.value)">
+</section>
+
+<section class="panel half">
+ <h2>04 / SYSTEM TELEMETRY</h2>
+ <div id="telemetry"></div>
+</section>
+
+<section class="panel third">
+ <h2>05 / RANDOM GENERATOR</h2>
+ <div class="big-number" id="randomNumber">000000</div>
+ <p class="muted">GENERATED IDENTIFIER</p>
+ <button onclick="generate()">GENERATE NEW ID</button>
+ <button onclick="generateColor()">CHANGE DIMENSION</button>
+</section>
+
+<section class="panel third">
+ <h2>06 / DIMENSIONAL GATE</h2>
+ <div class="big-number" id="gate">CLOSED</div>
+ <p class="muted">UNKNOWN ACCESS POINT</p>
+ <button onclick="toggleGate()">TOGGLE GATE</button>
+</section>
+
+<section class="panel third">
+ <h2>07 / TIME DISTORTION</h2>
+ <div class="big-number" id="clock">00:00:00</div>
+ <p class="muted">LOCAL SYSTEM TIME</p>
+ <button onclick="timeWarp()">TIME WARP</button>
+</section>
+
+<section class="panel wide">
+ <h2>08 / DATABASE ARCHIVE</h2>
+ <table>
+ <thead><tr><th>IDENTITY</th><th>CLASS</th><th>VALUE</th><th>STATE</th></tr></thead>
+ <tbody id="database"></tbody>
+ </table>
+ <button onclick="newRecords()">REFRESH DATABASE</button>
+</section>
+
+<section class="panel side">
+ <h2>09 / EVENT STREAM</h2>
+ <div class="log" id="eventLog"></div>
+ <button onclick="clearLog()">CLEAR LOG</button>
+</section>
+
+<section class="panel full">
+ <h2>10 / COMMAND TERMINAL</h2>
+ <div class="terminal">
+  <div id="terminalOutput">
+   NEBULA TERMINAL v9.4.2<br>
+   INITIALIZATION COMPLETE<br>
+   TYPE HELP TO VIEW COMMANDS
+  </div>
+  <input id="terminalInput" placeholder="Enter command..." onkeydown="if(event.key==='Enter')command()">
+ </div>
+</section>
+
+<section class="panel full">
+ <h2>11 / RANDOMIZED CONTROL CENTER</h2>
+ <div style="display:flex;gap:12px;flex-wrap:wrap">
+  <button onclick="randomAction()">EXECUTE RANDOM ACTION</button>
+  <button onclick="changeBackground()">REGENERATE ENVIRONMENT</button>
+  <button onclick="resetSystem()">SYSTEM RESET</button>
+  <button onclick="addParticle()">PARTICLE EXPANSION</button>
+ </div>
+ <div id="actionResult" style="margin-top:20px;color:#00f5ff">
+  WAITING FOR COMMAND...
+ </div>
+</section>
+
+</div>
+</main>
+
+<footer>NEBULA SYSTEMS © 2099 // ALL DIMENSIONS CONNECTED</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let energy=75,gate=false,warp=0;
+let particles=[];
+let colors=['#00f5ff','#a855f7','#ff3cac','#48ffb0','#ffe66d'];
+
+const space=$('space');
+const ctx=space.getContext('2d');
+
+function resize(){
+ space.width=innerWidth*devicePixelRatio;
+ space.height=innerHeight*devicePixelRatio;
+}
+resize();window.addEventListener('resize',resize);
+
+function initParticles(){
+ particles=Array.from({length:180},()=>({
+  x:Math.random()*space.width,
+  y:Math.random()*space.height,
+  r:Math.random()*2+.3,
+  s:Math.random()*.6+.1,
+  a:Math.random()
+ }));
+}
+initParticles();
+
+function animate(){
+ ctx.clearRect(0,0,space.width,space.height);
+ particles.forEach(p=>{
+  p.y+=p.s*devicePixelRatio;
+  p.x+=Math.sin(p.y*.002)*.3;
+  if(p.y>space.height){p.y=0;p.x=Math.random()*space.width}
+  ctx.fillStyle=`rgba(100,220,255,${p.a})`;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r*devicePixelRatio,0,Math.PI*2);
+  ctx.fill();
+ });
+ requestAnimationFrame(animate);
+}
+animate();
+
+let graph=$('graph'),g=graph.getContext('2d');
+function drawGraph(){
+ graph.width=graph.clientWidth*devicePixelRatio;
+ graph.height=230*devicePixelRatio;
+ let w=graph.width,h=graph.height;
+ g.clearRect(0,0,w,h);
+ for(let j=0;j<5;j++){
+  g.strokeStyle='#1c3853';g.beginPath();
+  g.moveTo(0,j*h/4);g.lineTo(w,j*h/4);g.stroke();
+ }
+ g.beginPath();
+ for(let x=0;x<w;x++){
+  let y=h/2+Math.sin(x*.012+Date.now()*.001)*40+
+  Math.sin(x*.035+Date.now()*.0005)*20+
+  Math.random()*3;
+  if(x===0)g.moveTo(x,y);else g.lineTo(x,y);
+ }
+ g.strokeStyle='#00f5ff';g.lineWidth=2;g.stroke();
+ requestAnimationFrame(drawGraph);
+}
+drawGraph();
+
+function boost(){
+ energy=Math.min(100,energy+Math.random()*20);
+ $('energy').style.width=energy+'%';
+ $('energyNum').textContent=energy.toFixed(1)+'%';
+ log('ENGINE BOOST INITIATED');
+}
+
+function updateVariable(id,value){
+ $(id).textContent=value;
+ log('VARIABLE '+id+' UPDATED: '+value);
+}
+
+function generate(){
+ let n=Math.floor(Math.random()*999999);
+ $('randomNumber').textContent=String(n).padStart(6,'0');
+ log('NEW IDENTIFIER GENERATED');
+}
+
+function generateColor(){
+ let c=colors[Math.floor(Math.random()*colors.length)];
+ document.documentElement.style.setProperty('--cyan',c);
+ log('DIMENSIONAL COLOR SHIFT: '+c);
+}
+
+function toggleGate(){
+ gate=!gate;
+ $('gate').textContent=gate?'OPEN':'CLOSED';
+ $('gate').style.color=gate?'#48ffb0':'#fff';
+ log('GATE STATUS: '+(gate?'OPENED':'CLOSED'));
+}
+
+function timeWarp(){
+ warp+=Math.floor(Math.random()*100+1);
+ $('clock').textContent='+'+warp+' SEC';
+ log('TIME DISTORTION: '+warp);
+}
+
+function log(msg){
+ let el=document.createElement('div');
+ el.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+ $('eventLog').prepend(el);
+ if($('eventLog').children.length>60)
+ $('eventLog').lastChild.remove();
+}
+
+function clearLog(){$('eventLog').innerHTML='';}
+
+function newRecords(){
+ let names=['ORION','LYRA','VEGA','NOVA','ATLAS','SIRIUS','DRACO','PULSAR'];
+ let types=['ENERGY','MATTER','SIGNAL','UNKNOWN'];
+ $('database').innerHTML='';
+ for(let i=0;i<7;i++){
+  let tr=document.createElement('tr');
+  let vals=[
+   names[Math.floor(Math.random()*names.length)],
+   types[Math.floor(Math.random()*types.length)],
+   Math.floor(Math.random()*9999),
+   Math.random()>.5?'ACTIVE':'DORMANT'
+  ];
+  vals.forEach(v=>{
+   let td=document.createElement('td');
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+  $('database').appendChild(tr);
+ }
+ log('DATABASE RECONSTRUCTED');
+}
+
+function randomAction(){
+ let actions=[
+  'QUANTUM FIELD STABILIZED',
+  'UNKNOWN SIGNAL DETECTED',
+  'GRAVITY ANOMALY RESOLVED',
+  'NEW DIMENSION DISCOVERED',
+  'MEMORY FRAGMENT RECOVERED',
+  'SYSTEM PARAMETERS RECONFIGURED',
+  'COSMIC FREQUENCY SYNCHRONIZED'
+ ];
+ let result=actions[Math.floor(Math.random()*actions.length)];
+ $('actionResult').textContent='> '+result;
+ log(result);
+}
+
+function changeBackground(){
+ document.body.style.background=
+ `radial-gradient(circle at ${Math.random()*100}% ${Math.random()*100}%,
+ #17254b,#050610 65%)`;
+ log('ENVIRONMENT REGENERATED');
+}
+
+function addParticle(){
+ for(let i=0;i<100;i++){
+  particles.push({
+   x:Math.random()*space.width,
+   y:Math.random()*space.height,
+   r:Math.random()*3,
+   s:Math.random()*1,
+   a:Math.random()
+  });
+ }
+ log('PARTICLE EXPANSION COMPLETE');
+}
+
+function resetSystem(){
+ energy=75;gate=false;warp=0;
+ $('energy').style.width='75%';
+ $('energyNum').textContent='75.0%';
+ $('gate').textContent='CLOSED';
+ $('clock').textContent='00:00:00';
+ $('actionResult').textContent='SYSTEM RESET COMPLETE';
+ initParticles();
+ log('SYSTEM REINITIALIZED');
+}
+
+function command(){
+ let input=$('terminalInput');
+ let cmd=input.value.trim().toLowerCase();
+ let out=$('terminalOutput');
+ let response={
+  help:'COMMANDS: help, status, boost, random, gate, clear, reset, scan',
+  status:'ALL SYSTEMS OPERATIONAL',
+  boost:'ENGINE BOOST REQUESTED',
+  random:'RANDOM GENERATOR ACTIVATED',
+  gate:'DIMENSIONAL GATE STATUS: '+(gate?'OPEN':'CLOSED'),
+  clear:'TERMINAL CLEARED',
+  reset:'SYSTEM RESET REQUESTED',
+  scan:'SCANNING UNKNOWN DIMENSIONS...'
+ };
+ let result=response[cmd]||'UNKNOWN COMMAND: '+cmd;
+ if(cmd==='clear'){out.innerHTML='TERMINAL CLEARED';input.value='';return}
+ out.innerHTML+='<br>> '+cmd+'<br>'+result;
+ if(cmd==='boost')boost();
+ if(cmd==='random')generate();
+ if(cmd==='gate')toggleGate();
+ if(cmd==='reset')resetSystem();
+ if(cmd==='scan')log('DIMENSION SCAN INITIATED');
+ input.value='';
+ out.parentElement.scrollTop=out.parentElement.scrollHeight;
+}
+
+setInterval(()=>{
+ let values=['CPU','MEMORY','NETWORK','PROCESS'];
+ $('telemetry').innerHTML=values.map((v,i)=>{
+  let n=Math.floor(Math.random()*50+45);
+  return `<div style="margin:12px 0">
+   <div>${v} <span style="float:right">${n}%</span></div>
+   <div class="meter"><span style="width:${n}%"></span></div>
+  </div>`;
+ }).join('');
+},1500);
+
+setInterval(()=>{
+ $('clock').textContent=new Date().toLocaleTimeString();
+},1000);
+
+newRecords();
+generate();
+log('NEBULA SYSTEM INITIALIZED');
+</script>
+</body>
+</html>
